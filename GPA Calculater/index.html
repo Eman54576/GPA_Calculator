@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semester GPA Calculator</title>
+    <style>
+        :root {
+            --primary-bg: #F8F8FF;
+            --gradient: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            --glass-bg: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        header {
+            background: var(--gradient);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th {
+            background: #1e3a8a;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        input, select {
+            width: 90%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-add { background: #28a745; color: white; }
+        .btn-calc { background: #007bff; color: white; flex-grow: 1; }
+        button:hover { opacity: 0.8; }
+
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: #eef2ff;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            color: #1e3a8a;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Semester GPA Calculator</h1>
+    </header>
+
+    <table id="gradeTable">
+        <thead>
+            <tr>
+                <th>Subject Name</th>
+                <th>Credit Hours</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            </tbody>
+    </table>
+
+    <div class="controls">
+        <button class="btn-add" onclick="addRow()">+ Add Subject</button>
+        <button class="btn-calc" onclick="calculateGPA()">Calculate GPA</button>
+    </div>
+
+    <div id="result" class="result-box"></div>
+</div>
+
+<script>
+    const gradePoints = {
+        "A+": 4.0, "A": 3.66, "B+": 3.33, "B": 3.0,
+        "B-": 2.66, "C+": 2.33, "C": 2.0, "C-": 1.66,
+        "D+": 1.33, "D": 1.0, "F": 0.0
+    };
+
+    function createRow() {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><input type="text" placeholder="e.g. Flutter Dev"></td>
+            <td><input type="number" class="credits" min="1" max="6" placeholder="Cr. Hr"></td>
+            <td>
+                <select class="grade">
+                    <option value="">Select Grade</option>
+                    ${Object.keys(gradePoints).map(g => `<option value="${g}">${g}</option>`).join('')}
+                </select>
+            </td>
+        `;
+        return tr;
+    }
+
+    // Initialize with 15 entries
+    const tableBody = document.getElementById('tableBody');
+    for (let i = 0; i < 4; i++) {
+        tableBody.appendChild(createRow());
+    }
+
+    function addRow() {
+        tableBody.appendChild(createRow());
+    }
+
+    function calculateGPA() {
+        let totalPoints = 0;
+        let totalCredits = 0;
+
+        const creditInputs = document.querySelectorAll('.credits');
+        const gradeSelects = document.querySelectorAll('.grade');
+
+        for (let i = 0; i < creditInputs.length; i++) {
+            const credits = parseFloat(creditInputs[i].value);
+            const grade = gradeSelects[i].value;
+
+            if (!isNaN(credits) && grade !== "") {
+                totalPoints += (gradePoints[grade] * credits);
+                totalCredits += credits;
+            }
+        }
+
+        const resultDiv = document.getElementById('result');
+        if (totalCredits > 0) {
+            const gpa = (totalPoints / totalCredits).toFixed(2);
+            resultDiv.style.display = "block";
+            resultDiv.innerHTML = `<strong>Your Semester GPA: ${gpa}</strong><br><small>Total Credits: ${totalCredits}</small>`;
+        } else {
+            alert("Please enter at least one subject's credit hours and grade.");
+        }
+    }
+</script>
+
+</body>
+</html>
